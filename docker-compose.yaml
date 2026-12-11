@@ -1,0 +1,41 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: projecthub-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-gestion_projets}
+      MYSQL_USER: ${MYSQL_USER:-projecthub}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-projecthub123}
+      TZ: UTC
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+  app:
+    build: .
+    container_name: projecthub-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://db:3306/${MYSQL_DATABASE:-gestion_projets}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USER: ${MYSQL_USER:-projecthub}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-projecthub123}
+      TZ: UTC
+    ports:
+      - "8080:8080"
+    volumes:
+      - uploads_data:/opt/projecthub/gestion-projets-files
+volumes:
+  mysql_data:
+  uploads_data:

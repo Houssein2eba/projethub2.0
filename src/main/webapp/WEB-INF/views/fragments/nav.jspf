@@ -1,0 +1,44 @@
+<%-- Navigation changes according to the role stored in the session. --%>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="${pageContext.request.contextPath}/${sessionScope.user.role == 'ENSEIGNANT' ? 'enseignant/dashboard' : 'etudiant/dashboard'}">
+      ProjectHub
+    </a>
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon">
+      </span>
+    </button>
+    <div id="nav" class="collapse navbar-collapse">
+      <div class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+        <c:if test="${sessionScope.user.role == 'ENSEIGNANT'}">
+          <a class="nav-link" href="${pageContext.request.contextPath}/enseignant/dashboard">
+            Groupes
+          </a>
+          <a class="nav-link" href="${pageContext.request.contextPath}/enseignant/etudiants">
+            Etudiants
+          </a>
+          <a class="nav-link" href="${pageContext.request.contextPath}/enseignant/parametres">
+            Parametres
+          </a>
+        </c:if>
+        <c:if test="${sessionScope.user.role == 'ETUDIANT'}">
+          <a class="nav-link" href="${pageContext.request.contextPath}/etudiant/dashboard">
+            Accueil
+          </a>
+          <a class="nav-link" href="${pageContext.request.contextPath}/etudiant/groupes">
+            Groupes
+          </a>
+          <a class="nav-link" href="${pageContext.request.contextPath}/etudiant/mon-groupe">
+            Mon groupe
+          </a>
+        </c:if>
+        <span class="navbar-text text-white-50">
+          ${sessionScope.user.prenom} ${sessionScope.user.nom}
+        </span>
+        <a class="btn btn-light btn-sm" href="${pageContext.request.contextPath}/logout">
+          Deconnexion
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
