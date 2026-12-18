@@ -6,6 +6,25 @@
   <h1 class="h3 mb-4">
     Groupes disponibles
   </h1>
+  <div class="alert alert-info">
+    <c:choose>
+      <c:when test="${not empty dateLimite}">
+        Date limite de depot : <strong>${dateLimite}</strong>
+      </c:when>
+      <c:otherwise>
+        Aucune date limite de depot n'est configuree.
+      </c:otherwise>
+    </c:choose>
+  </div>
+  <c:if test="${delaiDepasse}">
+    <div class="alert alert-warning">
+      La periode de depot est terminee. Vous pouvez encore rejoindre un groupe non valide, mais la creation d'un nouveau groupe est desactivee.
+    </div>
+  </c:if>
+  <form method="post" action="${pageContext.request.contextPath}/groupe" class="mb-4">
+    <input type="hidden" name="action" value="creer">
+    <button class="btn btn-primary" ${delaiDepasse ? 'disabled' : ''}>Creer un groupe</button>
+  </form>
   <div class="row g-3">
     <c:forEach items="${groupes}" var="g">
       <div class="col-md-6 col-lg-4">
@@ -24,7 +43,10 @@
                 </li>
               </c:forEach>
             </ul>
-            <c:if test="${empty groupeId && g.membres.size() < max}">
+            <c:if test="${g.sujet.statut == 'VALIDE'}">
+              <span class="badge text-bg-secondary">Composition definitive</span>
+            </c:if>
+            <c:if test="${empty groupeId && g.membres.size() < max && g.sujet.statut != 'VALIDE'}">
             <form method="post" action="${pageContext.request.contextPath}/groupe">
               <input type="hidden" name="action" value="rejoindre">
               <input type="hidden" name="groupeId" value="${g.id}">

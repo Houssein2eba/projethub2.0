@@ -26,6 +26,11 @@ Ouvrir <http://localhost:8080/gestion-projets/>.
 4. Construire : `mvn clean package`.
 5. Déployer `target/gestion-projets.war` dans Tomcat.
 
+Pour une base existante, appliquer une seule fois `migration-suivi-projets.sql`
+avant de déployer la nouvelle version. Cette migration conserve les données et
+les sujets existants, tout en permettant de conserver l'historique des sujets
+refusés et reproposés.
+
 ## Structure
 
 - `model` : objets métier simples.

@@ -10,6 +10,9 @@ public class Groupe {
   private List<Utilisateur> membres = new ArrayList<>();
   private Sujet sujet;
   private Livrable livrable;
+  private List<Fonctionnalite> fonctionnalites = new ArrayList<>();
+  private double progression;
+  private java.math.BigDecimal note;
   public long getId() {
     return id;
   }
@@ -45,5 +48,23 @@ public class Groupe {
   }
   public void setLivrable(Livrable v) {
     livrable = v;
+  }
+  public List<Fonctionnalite> getFonctionnalites() {
+    return fonctionnalites;
+  }
+  public void setFonctionnalites(List<Fonctionnalite> v) {
+    fonctionnalites = v;
+  }
+  public double getProgression() {
+    return progression;
+  }
+  public void setProgression(double v) {
+    progression = v;
+  }
+  public java.math.BigDecimal getNote() {
+    return note;
+  }
+  public void setNote(java.math.BigDecimal v) {
+    note = v;
   }
 }

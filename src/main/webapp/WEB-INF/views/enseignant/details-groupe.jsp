@@ -1,4 +1,5 @@
 <%@ include file="../fragments/head.jspf" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%-- Teacher detail page for one selected group. --%>
 <%@ include file="../fragments/nav.jspf" %>
 <main class="container py-4">
@@ -46,6 +47,28 @@
               </p>
             </c:otherwise>
           </c:choose>
+          <c:if test="${groupe.sujet.statut == 'VALIDE'}">
+            <hr>
+            <h2 class="h5">Progression : <fmt:formatNumber value="${groupe.progression}" maxFractionDigits="1"/>%</h2>
+            <div class="progress mb-3" role="progressbar" aria-label="Progression du projet"
+                 aria-valuenow="${groupe.progression}" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar" style="width: ${groupe.progression}%"></div>
+            </div>
+            <ul>
+              <c:forEach items="${groupe.fonctionnalites}" var="f">
+                <li>${f.nom} — ${f.terminee ? 'Terminee' : 'A faire'}</li>
+              </c:forEach>
+            </ul>
+            <p class="mb-0">
+              Note :
+              <strong>
+                <c:choose>
+                  <c:when test="${not empty groupe.note}">${groupe.note} / 20</c:when>
+                  <c:otherwise>Non attribuee</c:otherwise>
+                </c:choose>
+              </strong>
+            </p>
+          </c:if>
           <hr>
           <h2 class="h5">
             Livrables

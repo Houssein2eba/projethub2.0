@@ -6,7 +6,8 @@ import java.io.*;
 
 /** Prevents access to protected pages when no user is logged in. */
 @WebFilter(
-    urlPatterns = {"/enseignant/*", "/etudiant/*", "/groupe", "/sujet", "/livrable", "/rapport"})
+    urlPatterns = {"/enseignant/*", "/etudiant/*", "/groupe", "/sujet", "/livrable", "/rapport",
+        "/fonctionnalite", "/note"})
 public class AuthFilter implements Filter {
   public void doFilter(ServletRequest q, ServletResponse s, FilterChain c)
       throws IOException, ServletException {
