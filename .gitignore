@@ -1,0 +1,21 @@
+# Maven build output
+target/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and JVM crash reports
+*.log
+*.pid
+hs_err_pid*
+
+# Local uploads and generated reports
+gestion-projets-files/
+uploads/
