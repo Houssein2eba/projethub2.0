@@ -43,23 +43,36 @@
                 </li>
               </c:forEach>
             </ul>
-            <c:if test="${g.sujet.statut == 'VALIDE'}">
-              <span class="badge text-bg-secondary">Composition definitive</span>
-            </c:if>
-            <c:if test="${empty groupeId && g.membres.size() < max && g.sujet.statut != 'VALIDE'}">
-            <form method="post" action="${pageContext.request.contextPath}/groupe">
-              <input type="hidden" name="action" value="rejoindre">
-              <input type="hidden" name="groupeId" value="${g.id}">
-              <button class="btn btn-primary btn-sm">
-                Rejoindre
-              </button>
-            </form>
-          </c:if>
-          <c:if test="${g.membres.size() >= max}">
-            <span class="badge text-bg-danger">
-              Complet
-            </span>
-          </c:if>
+            <c:choose>
+              <c:when test="${not empty groupeId}">
+                <p class="small text-secondary mb-0">
+                  <c:choose>
+                    <c:when test="${groupeActuelValide}">
+                      Votre groupe actuel est valide et sa composition est definitive.
+                    </c:when>
+                    <c:otherwise>
+                      Quittez d'abord votre groupe actuel avant d'en rejoindre un autre.
+                    </c:otherwise>
+                  </c:choose>
+                </p>
+              </c:when>
+              <c:when test="${g.membres.size() >= max}">
+                <span class="badge text-bg-danger">Complet</span>
+              </c:when>
+              <c:when test="${g.sujet.statut == 'VALIDE'}">
+                <span class="badge text-bg-secondary">Composition definitive</span>
+              </c:when>
+              <c:when test="${g.rejoignable}">
+                <form method="post" action="${pageContext.request.contextPath}/groupe">
+                  <input type="hidden" name="action" value="rejoindre">
+                  <input type="hidden" name="groupeId" value="${g.id}">
+                  <button class="btn btn-primary btn-sm">Rejoindre</button>
+                </form>
+              </c:when>
+              <c:otherwise>
+                <span class="text-secondary small">Ce groupe n'accepte plus de membres.</span>
+              </c:otherwise>
+            </c:choose>
         </div>
       </div>
     </div>

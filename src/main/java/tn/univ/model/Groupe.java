@@ -13,6 +13,7 @@ public class Groupe {
   private List<Fonctionnalite> fonctionnalites = new ArrayList<>();
   private double progression;
   private java.math.BigDecimal note;
+  private boolean rejoignable;
   public long getId() {
     return id;
   }
@@ -66,5 +67,11 @@ public class Groupe {
   }
   public void setNote(java.math.BigDecimal v) {
     note = v;
+  }
+  public boolean isRejoignable() {
+    return rejoignable;
+  }
+  public void setRejoignable(boolean v) {
+    rejoignable = v;
   }
 }

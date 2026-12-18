@@ -70,11 +70,20 @@ public class GroupeServlet extends HttpServlet {
       }
       r.setAttribute("groupeId", gid.orElse(null));
       var groupes = gdao.lister();
+      boolean groupeActuelValide = false;
       if (path.endsWith("groupes")) {
-        for (Groupe groupe : groupes)
+        int max = gdao.maxMembres();
+        for (Groupe groupe : groupes) {
           groupe.setSujet(sdao.parGroupe(groupe.getId()).orElse(null));
+          boolean sujetValide = groupe.getSujet() != null
+              && groupe.getSujet().getStatut() == StatutSujet.VALIDE;
+          groupe.setRejoignable(groupe.getMembres().size() < max && !sujetValide);
+          if (gid.isPresent() && gid.get() == groupe.getId())
+            groupeActuelValide = sujetValide;
+        }
       }
       r.setAttribute("groupes", groupes);
+      r.setAttribute("groupeActuelValide", groupeActuelValide);
       r.setAttribute("max", gdao.maxMembres());
       r.setAttribute("dateLimite", pdao.dateLimiteSujets().orElse(null));
       r.setAttribute("delaiDepasse", delaiDepasse());
@@ -92,6 +101,7 @@ public class GroupeServlet extends HttpServlet {
   protected void doPost(HttpServletRequest r, HttpServletResponse p) throws IOException {
     Utilisateur u = WebUtil.user(r);
     String a = r.getParameter("action");
+    boolean adhesionReussie = false;
     try {
       if (u.getRole() == Role.ENSEIGNANT) {
         if ("max".equals(a))
@@ -105,9 +115,10 @@ public class GroupeServlet extends HttpServlet {
         }
       } else if ("creer".equals(a))
         gdao.creer(u.getId());
-      else if ("rejoindre".equals(a))
+      else if ("rejoindre".equals(a)) {
         gdao.rejoindre(u.getId(), Long.parseLong(r.getParameter("groupeId")));
-      else if ("quitter".equals(a))
+        adhesionReussie = true;
+      } else if ("quitter".equals(a))
         gdao.quitter(u.getId());
       else {
         p.sendError(HttpServletResponse.SC_FORBIDDEN);
@@ -117,8 +128,11 @@ public class GroupeServlet extends HttpServlet {
     } catch (Exception e) {
       r.getSession().setAttribute("flashError", e.getMessage());
     }
-    p.sendRedirect(r.getContextPath()
-        + (u.getRole() == Role.ENSEIGNANT ? "/enseignant/parametres" : "/etudiant/dashboard"));
+    String destination = u.getRole() == Role.ENSEIGNANT
+        ? "/enseignant/parametres"
+        : adhesionReussie ? "/etudiant/mon-groupe"
+        : "rejoindre".equals(a) ? "/etudiant/groupes" : "/etudiant/dashboard";
+    p.sendRedirect(r.getContextPath() + destination);
   }
   private void enrichirProjet(Groupe groupe) throws Exception {
     if (groupe.getSujet() != null && groupe.getSujet().getStatut() == StatutSujet.VALIDE) {
